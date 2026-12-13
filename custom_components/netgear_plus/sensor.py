@@ -15,8 +15,11 @@ if TYPE_CHECKING:
     from custom_components.netgear_plus import NetgearSwitchConfigEntry
 from homeassistant.const import (
     UnitOfDataRate,
+    UnitOfElectricCurrent,
+    UnitOfElectricPotential,
     UnitOfInformation,
     UnitOfPower,
+    UnitOfTemperature,
     UnitOfTime,
 )
 
@@ -147,6 +150,44 @@ POE_STATUS_TEMPLATE = OrderedDict(
             "device_class": SensorDeviceClass.POWER,
             "icon": "mdi:flash",
         },
+        "port_{port}_poe_voltage": {
+            "name": "Port {port} PoE Voltage",
+            "state_class": SensorStateClass.MEASUREMENT,
+            "native_unit_of_measurement": UnitOfElectricPotential.VOLT,
+            "device_class": SensorDeviceClass.VOLTAGE,
+        },
+        "port_{port}_poe_current": {
+            "name": "Port {port} PoE Current",
+            "state_class": SensorStateClass.MEASUREMENT,
+            "native_unit_of_measurement": UnitOfElectricCurrent.MILLIAMPERE,
+            "device_class": SensorDeviceClass.CURRENT,
+        },
+        "port_{port}_poe_temperature": {
+            "name": "Port {port} PoE Temperature",
+            "state_class": SensorStateClass.MEASUREMENT,
+            "native_unit_of_measurement": UnitOfTemperature.CELSIUS,
+            "device_class": SensorDeviceClass.TEMPERATURE,
+            "entity_category": EntityCategory.DIAGNOSTIC,
+        },
+        "port_{port}_poe_class": {
+            "name": "Port {port} PoE Class",
+            "state_class": None,
+            "device_class": None,
+            "icon": "mdi:numeric",
+        },
+        "port_{port}_poe_status": {
+            "name": "Port {port} PoE Status",
+            "state_class": None,
+            "device_class": None,
+            "icon": "mdi:power-plug",
+        },
+        "port_{port}_poe_fault": {
+            "name": "Port {port} PoE Fault",
+            "state_class": None,
+            "device_class": None,
+            "entity_category": EntityCategory.DIAGNOSTIC,
+            "icon": "mdi:alert-circle-outline",
+        },
     }
 )
 
@@ -226,15 +267,24 @@ async def async_setup_entry(
                 }
             )
 
-    # Adding port sensors for poe status
+    # Adding port sensors for poe status. Not every model reports every
+    # value (e.g. GS316EP only reports output power), so skip keys the
+    # switch did not return in the first refresh.
+    poe_data = coordinator_switch_infos.data
     if gs_switch.api.poe_ports and len(gs_switch.api.poe_ports) > 0:
         for poe_port in gs_switch.api.poe_ports:
             for port_sensor_key, port_sensor_data in POE_STATUS_TEMPLATE.items():
+                key = port_sensor_key.format(port=poe_port)
+                if poe_data is not None and key not in poe_data:
+                    continue
                 entity_descriptions_kwargs.append(
                     {
-                        "key": port_sensor_key.format(port=poe_port),
+                        "key": key,
                         "name": port_sensor_data["name"].format(port=poe_port),
-                        "state_class": SensorStateClass.MEASUREMENT,
+                        "state_class": port_sensor_data["state_class"],
+                        "entity_category": port_sensor_data.get(
+                            "entity_category", None
+                        ),
                         "native_unit_of_measurement": port_sensor_data.get(
                             "native_unit_of_measurement", None
                         ),
