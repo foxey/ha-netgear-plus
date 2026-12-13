@@ -46,6 +46,17 @@ some basic configuration updates.
 | Port {port} Connection Speed    | SENSOR        | `port_{port}_connection_speed`       | MB/s                                |
 | Port {port} Status              | BINARY_SENSOR | `port_{port}_status`                 | "on"/"off"                          |
 | Port {poe_port} POE Power       | SWITCH        | `port_{poe_port}_poe_power_active`   | "on"/"off"                          |
+| Port {poe_port} PoE Output Power    | SENSOR        | `port_{poe_port}_poe_output_power`    | W                                   |
+| Port {poe_port} PoE Voltage         | SENSOR        | `port_{poe_port}_poe_voltage`         | V                                   |
+| Port {poe_port} PoE Current         | SENSOR        | `port_{poe_port}_poe_current`         | mA                                  |
+| Port {poe_port} PoE Temperature     | SENSOR        | `port_{poe_port}_poe_temperature`     | °C (diagnostic)                     |
+| Port {poe_port} PoE Class           | SENSOR        | `port_{poe_port}_poe_class`           | 0-4, empty if unknown               |
+| Port {poe_port} PoE Status          | SENSOR        | `port_{poe_port}_poe_status`          | e.g. "delivering_power", "searching" |
+| Port {poe_port} PoE Fault           | SENSOR        | `port_{poe_port}_poe_fault`           | text (diagnostic)                   |
+| Port {poe_port} PoE Power Delivered | BINARY_SENSOR | `port_{poe_port}_poe_power_delivered` | "on"/"off"                          |
+
+The PoE status sensors (except output power) are only created when the switch reports them,
+currently on the GS305EP(P) and GS308EP(P).
 
 ### List of aggregated sensors
 
