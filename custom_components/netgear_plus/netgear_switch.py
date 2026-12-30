@@ -105,9 +105,7 @@ class HomeAssistantNetgearSwitch:
         if self.api is None:
             return False
         async with self.api_lock:
-            return await self.hass.async_add_executor_job(
-                self.api.delete_login_cookie
-            )
+            return await self.hass.async_add_executor_job(self.api.delete_login_cookie)
 
     async def async_call_api(self, func: Callable[..., bool], *args: Any) -> bool:
         """Call an API write function under lock."""
