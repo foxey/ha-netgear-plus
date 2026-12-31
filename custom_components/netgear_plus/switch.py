@@ -3,8 +3,7 @@
 import logging
 from typing import Any
 
-from homeassistant.components.switch import SwitchDeviceClass
-from homeassistant.components.switch import SwitchEntity
+from homeassistant.components.switch import SwitchDeviceClass, SwitchEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -62,14 +61,14 @@ async def async_setup_entry(
             "[switch.async_setup_entry] setting up Flow Control switches for %s ports",
             gs_switch.api.ports,
         )
-        for port_nr in range(1, gs_switch.api.ports + 1):
-            entities.append(
-                NetgearPortFlowControlSwitchEntity(
-                    coordinator=coordinator_switch_infos,
-                    hub=gs_switch,
-                    port_nr=port_nr,
-                )
+        entities.extend(
+            NetgearPortFlowControlSwitchEntity(
+                coordinator=coordinator_switch_infos,
+                hub=gs_switch,
+                port_nr=port_nr,
             )
+            for port_nr in range(1, gs_switch.api.ports + 1)
+        )
 
     if (
         gs_switch.api
@@ -152,14 +151,14 @@ class NetgearPortFlowControlSwitchEntity(NetgearAPICoordinatorEntity, SwitchEnti
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Enable flow control for this port."""
         del kwargs
-        await self._async_set_flow_control(True)
+        await self._async_set_flow_control(enabled=True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Disable flow control for this port."""
         del kwargs
-        await self._async_set_flow_control(False)
+        await self._async_set_flow_control(enabled=False)
 
-    async def _async_set_flow_control(self, enabled: bool) -> None:
+    async def _async_set_flow_control(self, *, enabled: bool) -> None:
         """Write the flow-control setting to the switch."""
         successful = await self.hub.async_call_api(
             self.hub.api.set_port_settings,

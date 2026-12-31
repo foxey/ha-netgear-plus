@@ -3,24 +3,28 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, ClassVar
 
 from homeassistant.components.select import SelectEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from py_netgear_plus import (
-    PORT_SPEED_100_FULL,
-    PORT_SPEED_100_HALF,
     PORT_SPEED_10_FULL,
     PORT_SPEED_10_HALF,
+    PORT_SPEED_100_FULL,
+    PORT_SPEED_100_HALF,
     PORT_SPEED_AUTO,
     PORT_SPEED_DISABLED,
 )
 
-from . import NetgearSwitchConfigEntry
-from .netgear_switch import HomeAssistantNetgearSwitch, NetgearAPICoordinatorEntity
+from .netgear_switch import NetgearAPICoordinatorEntity
+
+if TYPE_CHECKING:
+    from homeassistant.helpers.entity_platform import AddEntitiesCallback
+    from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+
+    from . import NetgearSwitchConfigEntry
+    from .netgear_switch import HomeAssistantNetgearSwitch
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -96,7 +100,7 @@ async def async_setup_entry(
 class NetgearPortSpeedSelectEntity(NetgearAPICoordinatorEntity, SelectEntity):
     """Select entity for a port's configured speed and enabled state."""
 
-    _attr_options = list(OPTION_TO_SPEED)
+    _attr_options: ClassVar = list(OPTION_TO_SPEED)
     _attr_icon = "mdi:ethernet"
 
     def __init__(
@@ -161,7 +165,7 @@ class NetgearPortSpeedSelectEntity(NetgearAPICoordinatorEntity, SelectEntity):
 class NetgearPortRateLimitSelectEntity(NetgearAPICoordinatorEntity, SelectEntity):
     """Select entity for a GS308EP port ingress or egress rate limit."""
 
-    _attr_options = list(OPTION_TO_RATE)
+    _attr_options: ClassVar = list(OPTION_TO_RATE)
     _attr_icon = "mdi:speedometer"
 
     def __init__(
@@ -181,9 +185,7 @@ class NetgearPortRateLimitSelectEntity(NetgearAPICoordinatorEntity, SelectEntity
         self.hub = hub
         self.port_nr = port_nr
         self.direction = direction
-        self._unique_id = (
-            f"{hub.unique_id}-port_{port_nr}_{direction}_rate_limit"
-        )
+        self._unique_id = f"{hub.unique_id}-port_{port_nr}_{direction}_rate_limit"
         label = "In Rate Limit" if direction == "ingress" else "Out Rate Limit"
         self._name = f"Port {port_nr} {label}"
         self._attr_current_option = None

@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from homeassistant.components.text import TextEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
-from . import NetgearSwitchConfigEntry
-from .netgear_switch import HomeAssistantNetgearSwitch, NetgearAPICoordinatorEntity
+from .netgear_switch import NetgearAPICoordinatorEntity
+
+if TYPE_CHECKING:
+    from homeassistant.helpers.entity_platform import AddEntitiesCallback
+    from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+
+    from . import NetgearSwitchConfigEntry
+    from .netgear_switch import HomeAssistantNetgearSwitch
 
 
 async def async_setup_entry(
