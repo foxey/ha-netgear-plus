@@ -31,6 +31,16 @@ PORT_TEMPLATE = OrderedDict(
     }
 )
 
+POE_STATUS_TEMPLATE = OrderedDict(
+    {
+        "port_{port}_poe_power_delivered": {
+            "name": "Port {port} PoE Power Delivered",
+            "device_class": BinarySensorDeviceClass.POWER,
+            "icon": "mdi:flash",
+        },
+    }
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -68,5 +78,27 @@ setting up Platform.BINARY_SENSOR for %d Switch Ports",
                 entity_description=description,
             )
             switch_entities.append(port_status_binarysensor_entity)
+
+    # Adding PoE status binary sensors, only for keys the switch reports
+    poe_ports = getattr(gs_switch.api, "poe_ports", None) or []
+    poe_data = coordinator_switch_infos.data
+    for poe_port in poe_ports:
+        for poe_sensor_key, poe_sensor_data in POE_STATUS_TEMPLATE.items():
+            key = poe_sensor_key.format(port=poe_port)
+            if poe_data is not None and key not in poe_data:
+                continue
+            description = NetgearBinarySensorEntityDescription(
+                key=key,
+                name=poe_sensor_data["name"].format(port=poe_port),
+                device_class=poe_sensor_data["device_class"],
+                icon=poe_sensor_data.get("icon"),
+            )
+            switch_entities.append(
+                NetgearRouterBinarySensorEntity(
+                    coordinator=coordinator_switch_infos,
+                    switch=gs_switch,
+                    entity_description=description,
+                )
+            )
 
     async_add_entities(switch_entities)

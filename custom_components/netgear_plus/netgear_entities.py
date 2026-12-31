@@ -134,7 +134,6 @@ class NetgearRouterBinarySensorEntity(NetgearAPICoordinatorEntity, BinarySensorE
     """Representation of a device connected to a Netgear router."""
 
     entity_description: NetgearBinarySensorEntityDescription
-    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
 
     def __init__(
         self,
