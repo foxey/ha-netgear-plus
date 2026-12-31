@@ -4,6 +4,31 @@
 
 Due to the renaming of the integration and the repository, HACS gets confused and installs the new version next to the old one instead of replacing the old version. Please remove the old version first before installing the latest release.
 
+## Configuration Features
+
+On models that support port naming (`has_port_naming()`, currently GS305EP, GS305EPP,
+GS308EP and GS308EPP), each port gets the following writable entities in addition to the
+read-only sensors below:
+
+| Entity Name                 | Platform | Entity ID pattern                            |
+| ---------------------------- | -------- | --------------------------------------------- |
+| Port {port} Port Name        | TEXT     | `text.{switch}_port_{port}_port_name`          |
+| Port {port} Speed            | SELECT   | `select.{switch}_port_{port}_speed`            |
+| Port {port} In Rate Limit    | SELECT   | `select.{switch}_port_{port}_in_rate_limit`    |
+| Port {port} Out Rate Limit   | SELECT   | `select.{switch}_port_{port}_out_rate_limit`   |
+| Port {port} Flow Control     | SWITCH   | `switch.{switch}_port_{port}_flow_control`     |
+
+All models with PoE ports also get:
+
+| Entity Name          | Platform | Entity ID pattern                    |
+| --------------------- | -------- | --------------------------------------- |
+| Port {poe_port} PoE Power | SWITCH   | `switch.{switch}_port_{poe_port}_poe_power` |
+
+Changing any of these entities issues a write request to the switch, then triggers an
+immediate coordinator refresh so the new value is reflected without waiting for the
+next polling interval. If the write fails (e.g. the switch rejects the value or the
+session expired), the entity raises an error and keeps its previous state.
+
 ## What it does
 
 Grabs statistical network data from [supported NETGEAR Switches](#supported-and-tested-netgear-modelsproducts-and-firmwares) from the
