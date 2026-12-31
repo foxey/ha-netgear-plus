@@ -14,7 +14,9 @@
       "max_sessions": "Maximum number of sessions reached on the switch. Log out of the switch's web interface or restart the switch and try again.",
       "timeout": "Connection timed out. Please check that the switch is reachable.",
       "not_implemented_error": "This switch model is not supported.",
-      "switch_not_detected": "Switch model could not be detected; check the password and switch support"
+      "switch_not_detected": "Switch model could not be detected; check the password and switch support",
+      "cannot_resolve": "Cannot resolve host name. Use the switch's IP address, or a fully-qualified name (e.g. host.home).",
+      "cannot_connect": "Cannot connect to the switch. Check the address and that it is reachable."
     },
     "abort": {
       "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",

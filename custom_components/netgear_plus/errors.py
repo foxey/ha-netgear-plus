@@ -9,3 +9,7 @@ class CannotLoginError(HomeAssistantError):
 
 class MaxSessionsError(HomeAssistantError):
     """Maximum number of sessions reached on the switch."""
+
+
+class CannotResolveError(HomeAssistantError):
+    """Unable to resolve the configured host name to an IP address."""
