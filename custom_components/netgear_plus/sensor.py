@@ -1,3 +1,5 @@
+# Copyright 2026 Christian Karrié, Michiel Fokke, and contributors.
+# SPDX-License-Identifier: Apache-2.0.
 """Number Sensors for Netgear routers."""
 
 from __future__ import annotations

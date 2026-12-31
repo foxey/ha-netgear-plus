@@ -1,3 +1,5 @@
+# Copyright 2026 Christian Karrié, Michiel Fokke, and contributors.
+# SPDX-License-Identifier: Apache-2.0.
 """Module to set up the Netgear PoE switch entities for Home Assistant."""
 
 import logging
