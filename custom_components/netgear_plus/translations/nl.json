@@ -1,0 +1,30 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Apparaat is al geconfigureerd",
+            "switch_not_detected": "Switchmodel kon niet worden gedetecteerd tijdens SSDP-detectie"
+        },
+        "error": {
+            "config": "Verbindings- of inlogfout: controleer uw configuratie"
+        },
+        "step": {
+            "user": {
+                "data": {
+                    "host": "Switch IP-adres",
+                    "password": "Wachtwoord"
+                },
+                "description": "Standaardhost: {host}"
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "consider_home": "Time-out (seconden)"
+                },
+                "description": "Optionele instellingen opgeven"
+            }
+        }
+    }
+}
