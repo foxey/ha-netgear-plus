@@ -1,3 +1,5 @@
+# Copyright 2026 Christian Karrié, Michiel Fokke, and contributors.
+# SPDX-License-Identifier: Apache-2.0.
 """HomeAssistant integration for Netgear Switches."""
 
 from __future__ import annotations

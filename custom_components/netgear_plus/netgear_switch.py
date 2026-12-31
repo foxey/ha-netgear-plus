@@ -1,3 +1,5 @@
+# Copyright 2026 Christian Karrié, Michiel Fokke, and contributors.
+# SPDX-License-Identifier: Apache-2.0.
 """HomeAssistant Setup for Netgear API."""
 
 from __future__ import annotations

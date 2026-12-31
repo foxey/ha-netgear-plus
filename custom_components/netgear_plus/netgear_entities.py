@@ -1,3 +1,5 @@
+# Copyright 2026 Christian Karrié, Michiel Fokke, and contributors.
+# SPDX-License-Identifier: Apache-2.0.
 """Entity defitions for Netgear Plus Switches."""
 
 import logging
