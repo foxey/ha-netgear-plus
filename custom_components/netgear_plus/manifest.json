@@ -10,7 +10,7 @@
   "issue_tracker": "https://github.com/foxey/ha-netgear-plus/issues",
   "requirements": [
     "lxml>=6.1.0",
-    "py-netgear-plus==0.9.1"
+    "py-netgear-plus==0.9.2"
   ],
   "ssdp": [
     {
@@ -18,5 +18,5 @@
       "deviceType": "urn:schemas-upnp-org:device:InternetGatewayDevice:1"
     }
   ],
-  "version": "0.9.1pre1"
+  "version": "0.9.1pre2"
 }
