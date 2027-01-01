@@ -11,10 +11,10 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
 from attr import dataclass
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, EVENT_HOMEASSISTANT_STOP
 
 if TYPE_CHECKING:
-    from homeassistant.core import HomeAssistant
+    from homeassistant.core import Event, HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
@@ -90,7 +90,18 @@ async def async_setup_entry(
         update_interval=SCAN_INTERVAL_TIMEDELTA,
     )
 
-    await coordinator_switch_infos.async_config_entry_first_refresh()
+    try:
+        await coordinator_switch_infos.async_config_entry_first_refresh()
+    except Exception:
+        await _async_logout_quietly(gs_switch)
+        raise
+
+    async def _async_logout_on_stop(_event: Event) -> None:
+        await _async_logout_quietly(gs_switch)
+
+    entry.async_on_unload(
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _async_logout_on_stop)
+    )
 
     entry.runtime_data = NetgearSwitchData(gs_switch, coordinator_switch_infos)  # type: ignore argument-type
 
@@ -99,20 +110,26 @@ async def async_setup_entry(
     return True
 
 
+async def _async_logout_quietly(gs_switch: HomeAssistantNetgearSwitch) -> None:
+    """Log out to free the switch session; never raise."""
+    try:
+        await gs_switch.async_logout()
+    except Exception:  # noqa: BLE001
+        _LOGGER.debug(
+            "Failed to logout from switch %s (may already be disconnected)",
+            gs_switch.device_name,
+        )
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
-    # Get the runtime API and log out
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     runtime = getattr(entry, "runtime_data", None)
-    if runtime:
-        try:
-            await runtime.gs_switch.async_logout()
-        except Exception:  # noqa: BLE001
-            _LOGGER.debug(
-                "Failed to logout from switch %s (may already be disconnected)",
-                runtime.gs_switch.device_name,
-            )
-    # Unload platforms as usual
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unload_ok and runtime:
+        # Stop polling first, otherwise a running poll re-logs in after logout.
+        await runtime.coordinator_switch_infos.async_shutdown()
+        await _async_logout_quietly(runtime.gs_switch)
+    return unload_ok
 
 
 async def update_listener(hass: HomeAssistant, config_entry: ConfigEntry) -> None:
