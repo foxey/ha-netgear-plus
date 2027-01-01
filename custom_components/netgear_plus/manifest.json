@@ -2,7 +2,6 @@
   "domain": "netgear_plus",
   "name": "NETGEAR Plus",
   "codeowners": [
-    "@ckarrie",
     "@foxey"
   ],
   "config_flow": true,
