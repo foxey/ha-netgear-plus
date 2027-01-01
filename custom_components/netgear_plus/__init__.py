@@ -114,7 +114,7 @@ async def _async_logout_quietly(gs_switch: HomeAssistantNetgearSwitch) -> None:
     """Log out to free the switch session; never raise."""
     try:
         await gs_switch.async_logout()
-    except Exception:  # noqa: BLE001
+    except Exception:  # noqa: BLE001 - best-effort cleanup, must never raise
         _LOGGER.debug(
             "Failed to logout from switch %s (may already be disconnected)",
             gs_switch.device_name,
