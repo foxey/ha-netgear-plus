@@ -7,8 +7,8 @@ Due to the renaming of the integration and the repository, HACS gets confused an
 ## Configuration Features
 
 On models that support port naming (`has_port_naming()`, currently GS305EP, GS305EPP,
-GS308EP and GS308EPP), each port gets the following writable entities in addition to the
-read-only sensors below:
+GS308EP, GS308EPP, GS108EP and GS108EPP), each port gets the following writable entities
+in addition to the read-only sensors below:
 
 | Entity Name                 | Platform | Entity ID pattern                            |
 | ---------------------------- | -------- | --------------------------------------------- |
@@ -23,6 +23,27 @@ All models with PoE ports also get:
 | Entity Name          | Platform | Entity ID pattern                    |
 | --------------------- | -------- | --------------------------------------- |
 | Port {poe_port} PoE Power | SWITCH   | `switch.{switch}_port_{poe_port}_poe_power` |
+| Port {poe_port} PoE Power Cycle | BUTTON | `button.{switch}_port_{poe_port}_poe_power_cycle` |
+
+Models with `has_reboot_button()` also get a reboot button:
+
+| Entity Name    | Platform | Entity ID pattern         |
+| --------------- | -------- | ---------------------------- |
+| Reboot Switch   | BUTTON   | `button.{switch}_reboot`     |
+
+Models with `has_led_switch()` also get a switch to toggle the front-panel LEDs:
+
+| Entity Name         | Platform | Entity ID pattern            |
+| -------------------- | -------- | -------------------------------- |
+| Front Panel LEDs     | SWITCH   | `switch.{switch}_led_status`     |
+
+Models with generic port on/off switching (`SWITCH_PORT_TEMPLATES`) but without port
+naming support get a legacy per-port on/off switch instead of the Port Name/Speed/Rate
+Limit entities above:
+
+| Entity Name    | Platform | Entity ID pattern                     |
+| --------------- | -------- | ------------------------------------------ |
+| Port {port}     | SWITCH   | `switch.{switch}_port_{port}_modus_speed`   |
 
 Changing any of these entities issues a write request to the switch, then triggers an
 immediate coordinator refresh so the new value is reflected without waiting for the
@@ -81,13 +102,13 @@ some basic configuration updates.
 | Port {poe_port} PoE Power Delivered | BINARY_SENSOR | `port_{poe_port}_poe_power_delivered` | "on"/"off"                          |
 
 The PoE status sensors (except output power) are only created when the switch reports them,
-currently on the GS305EP(P) and GS308EP(P).
+currently on the GS305EP(P), GS308EP(P) and GS108EP(P).
 
 ### List of aggregated sensors
 
 | Sensor Name                | Platform | mapped key from `get_switch_infos()` | Unit                  |
 | -------------------------- | -------- | ------------------------------------ | --------------------- |
-| Switch IO                  | SENSOR   | `sum_port_speed_bps_io`              | MB/s                  |
+| Switch IO                  | SENSOR   | `sum_port_speed_io`                  | MB/s                  |
 | Switch Traffic Received    | SENSOR   | `sum_port_traffic_rx`                | MB (in response time) |
 | Switch Traffic Transferred | SENSOR   | `sum_port_traffic_tx`                | MB (in response time) |
 
@@ -99,9 +120,10 @@ currently on the GS305EP(P) and GS308EP(P).
 | GS105Ev2  | 5     | V1.6.0.15                              | V1.4.0.5-VB         |
 | GS105PE   | 5     | V1.6.0.17                              | V1.6.0.2-VB         |
 | GS108E    | 8     | V1.00.11                               | V1.00.03            |
-| GS105Ev3  | 5     | ?                                      |                     |
 | GS108Ev3  | 8     | V2.00.05, V2.06.10, V2.06.17, V2.06.24 | V2.06.01 - V2.06.03 |
 | GS108Ev4  | 8     | V1.0.1.3                               |                     |
+| GS108EP   | 8     | ? (same firmware as GS108EPP)          |                     |
+| GS108EPP  | 8     | V2.0.0.11                              |                     |
 | GS108PEv3 | 8     | V2.06.24                               | V2.06.01 - V2.06.03 |
 | GS110EMX  | 10    | V1.0.2.8                               |                     |
 | GS116Ev2  | 16    | V2.6.0.48, V2.6.0.50                   | ?                   |
@@ -114,7 +136,8 @@ currently on the GS305EP(P) and GS308EP(P).
 | GS316EP   | 16    | V1.0.4.4                               |                     |
 | GS316EPP  | 16    | V1.0.4.4                               |                     |
 | JGS516PE  | 16    | V2.6.0.48                              |                     |
-| JGS24Ev2  | 24    | V2.6.0.48                              |                     |
+| JGS524Ev2 | 24    | V2.6.0.48                              |                     |
+| JGS524PE  | 24    | ?                                      |                     |
 | MS108EUP  | 8     | V1.0.2.9                               |                     |
 | MS305E    | 5     | v1.0.0.9                               |                     |
 | MS308E    | 8     | v1.0.0.9                               |                     |
@@ -124,19 +147,18 @@ Supported firmware languages: GR (German), EN (English)
 
 ## Unsupported models
 
-| Model    | Support status                                                  |
-| -------- | --------------------------------------------------------------- |
-| JGS524PE | See [#93](https://github.com/ckarrie/ha-netgear-plus/issues/93) |
+There are currently no known-unsupported models tracked here; if your switch isn't
+listed above, see below for how to request or add support for it.
 
-Do you have a NETGEAR Plus switch model that is currently not supported, open a [GitHub issue](https://github.com/ckarrie/ha-netgear-plus/issues/new?template=feature_request.yml). The actual API to the switch is implemented in the [py-netgear-plus](https://github.com/foxey/py-netgear-plus) library. Are you willing to contribute, please read the [instruction on adding your model](https://github.com/foxey/py-netgear-plus/blob/main/HOWTO_Add_New_Models.md) to this library and create a pull request for [py-netgear-plus](https://github.com/foxey/py-netgear-plus) first.
+Do you have a NETGEAR Plus switch model that is currently not supported, open a [GitHub issue](https://github.com/foxey/ha-netgear-plus/issues/new?template=feature_request.yml). The actual API to the switch is implemented in the [py-netgear-plus](https://github.com/foxey/py-netgear-plus) library. Are you willing to contribute, please read the [instruction on adding your model](https://github.com/foxey/py-netgear-plus/blob/main/HOWTO_Add_New_Models.md) to this library and create a pull request for [py-netgear-plus](https://github.com/foxey/py-netgear-plus) first.
 
 ## How to integrate in Home Assistant
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ckarrie&repository=ha-netgear-plus&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=foxey&repository=ha-netgear-plus&category=integration)
 
 1. In your Home Assistant instance, goto **HACS** (Search: ">hacs")
 2. Click on the right corner on the vertical dots and select "Custom Repositories"
-3. Add "https://github.com/ckarrie/ha-netgear-plus" as Integration
+3. Add "https://github.com/foxey/ha-netgear-plus" as Integration
 
 After adding the integration go to [Add Integration](https://my.home-assistant.io/redirect/integrations/) and select **NETGEAR Plus**.
 

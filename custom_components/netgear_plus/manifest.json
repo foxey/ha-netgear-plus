@@ -6,9 +6,9 @@
     "@foxey"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/ckarrie/ha-netgear-plus/blob/main/README.md",
+  "documentation": "https://github.com/foxey/ha-netgear-plus/blob/main/README.md",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/ckarrie/ha-netgear-plus/issues",
+  "issue_tracker": "https://github.com/foxey/ha-netgear-plus/issues",
   "requirements": [
     "lxml>=6.1.0",
     "py-netgear-plus==0.8.0"
